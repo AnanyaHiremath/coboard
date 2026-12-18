@@ -1,0 +1,174 @@
+/* CoBoard — Admin Panel Styles */
+
+.admin-container {
+    max-width: 1120px;
+    margin: 40px auto;
+    padding: 0 24px 48px;
+}
+
+.admin-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.admin-head h1 {
+    margin: 0 0 6px;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.admin-head p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--cb-text-muted);
+}
+
+.admin-head .material-symbols-outlined {
+    font-size: 18px;
+}
+
+#admin-alert {
+    margin-bottom: 18px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    background: var(--cb-surface);
+    border: 1px solid var(--cb-border);
+    border-radius: var(--cb-radius-md);
+    padding: 18px 20px;
+    box-shadow: var(--cb-shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--cb-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.stat-card strong {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.text-success {
+    color: var(--cb-success);
+}
+
+.text-danger {
+    color: var(--cb-danger);
+}
+
+.table-card {
+    background: var(--cb-surface);
+    border: 1px solid var(--cb-border);
+    border-radius: var(--cb-radius-lg);
+    box-shadow: var(--cb-shadow-sm);
+    overflow: hidden;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 780px;
+    text-align: left;
+}
+
+.users-table th {
+    padding: 13px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--cb-text-muted);
+    background: var(--cb-surface-subtle);
+    border-bottom: 1px solid var(--cb-border);
+}
+
+.users-table td {
+    padding: 14px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--cb-border);
+    vertical-align: middle;
+}
+
+.users-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.users-table tbody tr:hover {
+    background: #fafafb;
+}
+
+.user-cell-email {
+    font-weight: 600;
+    color: var(--cb-text);
+}
+
+.presence-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+}
+
+.activity-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    color: var(--cb-text-muted);
+}
+
+.activity-cell span strong {
+    color: var(--cb-text);
+    font-weight: 500;
+}
+
+.col-action {
+    text-align: right;
+}
+
+.empty-row {
+    text-align: center;
+    color: var(--cb-text-muted);
+    padding: 32px 16px !important;
+}
+
+.admin-note {
+    margin: 14px 4px 0;
+    font-size: 12px;
+    color: var(--cb-text-faint);
+}
+
+@media (max-width: 760px) {
+    .admin-container {
+        margin: 24px auto;
+        padding: 0 14px 36px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoBoard — Workspace Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/hub.css">
+</head>
+<body class="auth-checking">
+    <header id="app-header"></header>
+
+    <main class="hub-container">
+        <section class="hub-hero">
+            <h1>Your CoBoard workspace</h1>
+            <p id="hub-subtitle">Write formatted notes and sketch on your personal whiteboard. Everything saves privately to your account.</p>
+        </section>
+
+        <section class="hub-grid" id="hub-grid">
+            <a href="text-editor.html" class="hub-card">
+                <div class="hub-card-icon editor">
+                    <span class="material-symbols-outlined">edit_note</span>
+                </div>
+                <div class="hub-card-body">
+                    <h2>Text Editor</h2>
+                    <p>Rich-text note editor with headings, lists, alignment, highlights, colors, and automatic cloud saving.</p>
+                </div>
+                <div class="hub-card-meta">
+                    <span id="doc-meta">Loading note…</span>
+                    <span class="hub-card-cta">Open →</span>
+                </div>
+            </a>
+
+            <a href="whiteboard.html" class="hub-card">
+                <div class="hub-card-icon board">
+                    <span class="material-symbols-outlined">draw</span>
+                </div>
+                <div class="hub-card-body">
+                    <h2>Whiteboard</h2>
+                    <p>Interactive 2D canvas with pencil, brush, eraser, shapes, arrows, fill bucket, eyedropper, resize, and undo/redo.</p>
+                </div>
+                <div class="hub-card-meta">
+                    <span id="board-meta">Loading board…</span>
+                    <span class="hub-card-cta">Open →</span>
+                </div>
+            </a>
+
+            <a href="admin.html" class="hub-card hub-card-admin" id="admin-card" hidden>
+                <div class="hub-card-icon admin">
+                    <span class="material-symbols-outlined">admin_panel_settings</span>
+                </div>
+                <div class="hub-card-body">
+                    <h2>Admin Panel</h2>
+                    <p>Monitor live online users, check account activity, and activate or deactivate user accounts.</p>
+                </div>
+                <div class="hub-card-meta">
+                    <span>Administrator access</span>
+                    <span class="hub-card-cta">Manage →</span>
+                </div>
+            </a>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/hub.js"></script>
+</body>
+</html>

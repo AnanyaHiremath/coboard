@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whiteboard — CoBoard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/whiteboard.css">
+</head>
+<body class="auth-checking">
+    <header id="app-header"></header>
+
+    <main class="wb-shell">
+        <div id="wb-error" class="cb-alert cb-alert-error" role="alert" hidden></div>
+
+        <div id="Toolbar" role="toolbar" aria-label="Whiteboard tools">
+            <div class="group" id="tools">
+                <div class="grid five">
+                    <button type="button" id="select-btn" class="btns" title="Select / Move / Resize"><span class="material-symbols-outlined">arrow_selector_tool</span></button>
+                    <button type="button" id="pencil-btn" class="btns" title="Pencil"><span class="material-symbols-outlined">gesture</span></button>
+                    <button type="button" id="brush-btn" class="btns" title="Brush"><span class="material-symbols-outlined">brush</span></button>
+                    <button type="button" id="line-btn" class="btns" title="Line"><span class="material-symbols-outlined">draw</span></button>
+                    <button type="button" id="text-btn" class="btns" title="Text (coming soon)" disabled><span class="material-symbols-outlined">text_fields</span></button>
+                    <button type="button" id="erase-btn" class="btns" title="Eraser"><span class="material-symbols-outlined">ink_eraser</span></button>
+                    <button type="button" id="bucket-btn" class="btns" title="Fill bucket"><span class="material-symbols-outlined">format_color_fill</span></button>
+                    <button type="button" id="eyedropper-btn" class="btns" title="Eyedropper"><span class="material-symbols-outlined">colorize</span></button>
+                    <button type="button" id="border-btn" class="btns" title="Border colour"><span class="material-symbols-outlined">border_color</span></button>
+                </div>
+                <span class="group-label">Tools</span>
+            </div>
+
+            <div class="group" id="shapes">
+                <div class="grid seven">
+                    <button type="button" id="rect-btn" class="btns" title="Rectangle"><span class="material-symbols-outlined">rectangle</span></button>
+                    <button type="button" id="square-btn" class="btns" title="Square"><span class="material-symbols-outlined">square</span></button>
+                    <button type="button" id="circle-btn" class="btns" title="Circle"><span class="material-symbols-outlined">circle</span></button>
+                    <button type="button" id="tri-btn" class="btns" title="Triangle"><span class="material-symbols-outlined">change_history</span></button>
+                    <button type="button" id="diamond-btn" class="btns" title="Diamond"><span class="material-symbols-outlined">diamond</span></button>
+                    <button type="button" id="pentagon-btn" class="btns" title="Pentagon"><span class="material-symbols-outlined">pentagon</span></button>
+                    <button type="button" id="hexagon-btn" class="btns" title="Hexagon"><span class="material-symbols-outlined">hexagon</span></button>
+                    <button type="button" id="star-btn" class="btns" title="Star"><span class="material-symbols-outlined">star</span></button>
+                    <button type="button" id="heart-btn" class="btns" title="Heart"><span class="material-symbols-outlined">favorite</span></button>
+                    <button type="button" id="arrow-left-btn" class="btns" title="Left arrow"><span class="material-symbols-outlined">arrow_back</span></button>
+                    <button type="button" id="arrow-right-btn" class="btns" title="Right arrow"><span class="material-symbols-outlined">arrow_forward</span></button>
+                    <button type="button" id="arrow-up-btn" class="btns" title="Up arrow"><span class="material-symbols-outlined">arrow_upward</span></button>
+                    <button type="button" id="arrow-down-btn" class="btns" title="Down arrow"><span class="material-symbols-outlined">arrow_downward_alt</span></button>
+                </div>
+                <span class="group-label">Shapes</span>
+            </div>
+
+            <div class="group" id="actions">
+                <div class="grid one">
+                    <button type="button" id="undo-btn" class="btns" title="Undo"><span class="material-symbols-outlined">undo</span></button>
+                    <button type="button" id="redo-btn" class="btns" title="Redo"><span class="material-symbols-outlined">redo</span></button>
+                    <button type="button" id="clear-btn" class="btns" title="Clear board"><span class="material-symbols-outlined">delete</span></button>
+                </div>
+                <span class="group-label">Board</span>
+            </div>
+
+            <div class="group" id="kolor">
+                <div class="color-row">
+                    <div class="color-side">
+                        <span id="current-color" title="Current colour"></span>
+                        <button type="button" id="paint" title="Custom colour"></button>
+                    </div>
+                    <div id="color-palette">
+                        <button type="button" class="palette-color selected" data-value="#000000" style="background-color: #000000" title="#000000"></button>
+                        <button type="button" class="palette-color" data-value="#434343" style="background-color: #434343" title="#434343"></button>
+                        <button type="button" class="palette-color" data-value="#999999" style="background-color: #999999" title="#999999"></button>
+                        <button type="button" class="palette-color" data-value="#CCCCCC" style="background-color: #CCCCCC" title="#CCCCCC"></button>
+                        <button type="button" class="palette-color" data-value="#FFFFFF" style="background-color: #FFFFFF" title="#FFFFFF"></button>
+                        <button type="button" class="palette-color" data-value="#F44336" style="background-color: #F44336" title="#F44336"></button>
+                        <button type="button" class="palette-color" data-value="#E91E63" style="background-color: #E91E63" title="#E91E63"></button>
+                        <button type="button" class="palette-color" data-value="#9C27B0" style="background-color: #9C27B0" title="#9C27B0"></button>
+                        <button type="button" class="palette-color" data-value="#673AB7" style="background-color: #673AB7" title="#673AB7"></button>
+                        <button type="button" class="palette-color" data-value="#3F51B5" style="background-color: #3F51B5" title="#3F51B5"></button>
+                        <button type="button" class="palette-color" data-value="#2196F3" style="background-color: #2196F3" title="#2196F3"></button>
+                        <button type="button" class="palette-color" data-value="#03A9F4" style="background-color: #03A9F4" title="#03A9F4"></button>
+                        <button type="button" class="palette-color" data-value="#00BCD4" style="background-color: #00BCD4" title="#00BCD4"></button>
+                        <button type="button" class="palette-color" data-value="#009688" style="background-color: #009688" title="#009688"></button>
+                        <button type="button" class="palette-color" data-value="#4CAF50" style="background-color: #4CAF50" title="#4CAF50"></button>
+                        <button type="button" class="palette-color" data-value="#8BC34A" style="background-color: #8BC34A" title="#8BC34A"></button>
+                        <button type="button" class="palette-color" data-value="#CDDC39" style="background-color: #CDDC39" title="#CDDC39"></button>
+                        <button type="button" class="palette-color" data-value="#FFEB3B" style="background-color: #FFEB3B" title="#FFEB3B"></button>
+                        <button type="button" class="palette-color" data-value="#FFC107" style="background-color: #FFC107" title="#FFC107"></button>
+                        <button type="button" class="palette-color" data-value="#FF9800" style="background-color: #FF9800" title="#FF9800"></button>
+                        <button type="button" class="palette-color" data-value="#FF5722" style="background-color: #FF5722" title="#FF5722"></button>
+                        <button type="button" class="palette-color" data-value="#795548" style="background-color: #795548" title="#795548"></button>
+                        <button type="button" class="palette-color" data-value="#607D8B" style="background-color: #607D8B" title="#607D8B"></button>
+                        <button type="button" class="palette-color" data-value="#8B5A2B" style="background-color: #8B5A2B" title="#8B5A2B"></button>
+                    </div>
+                </div>
+                <div id="intensity-control">
+                    <label for="intensity">Intensity</label>
+                    <input type="range" id="intensity" min="10" max="100" value="100">
+                    <span id="intensity-value">100%</span>
+                </div>
+                <span class="group-label">Colours</span>
+            </div>
+        </div>
+
+        <div class="wb-stage">
+            <div id="canvas-container">
+                <canvas id="main"></canvas>
+                <canvas id="preview"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/whiteboard/resize.js"></script>
+    <script src="js/whiteboard/color-tools.js"></script>
+    <script src="js/whiteboard/board.js"></script>
+</body>
+</html>

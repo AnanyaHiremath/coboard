@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel — CoBoard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="auth-checking">
+    <header id="app-header"></header>
+
+    <main class="admin-container">
+        <div class="admin-head">
+            <div>
+                <h1>Admin Panel</h1>
+                <p>Monitor live online users, check workspace activity, and activate or deactivate accounts.</p>
+            </div>
+            <button type="button" id="refresh-btn" class="cb-btn cb-btn-ghost">
+                <span class="material-symbols-outlined">refresh</span>
+                <span>Refresh</span>
+            </button>
+        </div>
+
+        <div id="admin-alert" class="cb-alert cb-alert-error" role="alert" hidden></div>
+
+        <section class="stats-grid" aria-label="User summary">
+            <div class="stat-card">
+                <span class="stat-label">Total Users</span>
+                <strong id="stat-total">—</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Online Now</span>
+                <strong id="stat-online" class="text-success">—</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Active Accounts</span>
+                <strong id="stat-active">—</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Deactivated</span>
+                <strong id="stat-inactive" class="text-danger">—</strong>
+            </div>
+        </section>
+
+        <section class="table-card">
+            <div class="table-wrap">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Live Status</th>
+                            <th>Last Seen</th>
+                            <th>Activity</th>
+                            <th>Account</th>
+                            <th class="col-action">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-tbody">
+                        <tr>
+                            <td colspan="7" class="empty-row">Loading users…</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <p class="admin-note">
+            Privacy note: Administrators can see account status and metadata (note title &amp; board item count) but cannot read users' private note text.
+        </p>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

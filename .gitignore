@@ -1,0 +1,15 @@
+# Local backups & stray artifacts
+Backup/
+0.26.0
+
+# Environment / secrets (never commit secret keys)
+.env
+.env.*
+!.env.example
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

@@ -1,0 +1,123 @@
+/* CoBoard — Hub Landing Page Styles */
+
+.hub-container {
+    max-width: 980px;
+    margin: 56px auto;
+    padding: 0 24px 48px;
+}
+
+.hub-hero {
+    text-align: center;
+    margin-bottom: 42px;
+}
+
+.hub-hero h1 {
+    margin: 0 0 10px;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--cb-text);
+}
+
+.hub-hero p {
+    margin: 0 auto;
+    max-width: 560px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--cb-text-muted);
+}
+
+.hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.hub-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 26px;
+    background: var(--cb-surface);
+    border: 1px solid var(--cb-border);
+    border-radius: var(--cb-radius-lg);
+    box-shadow: var(--cb-shadow-sm);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.hub-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--cb-shadow-md);
+    border-color: var(--cb-border-strong);
+}
+
+.hub-card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hub-card-icon .material-symbols-outlined {
+    font-size: 26px;
+}
+
+.hub-card-icon.editor {
+    background: #eef2ff;
+    color: #2557ff;
+}
+
+.hub-card-icon.board {
+    background: #ecfdf3;
+    color: #15803d;
+}
+
+.hub-card-icon.admin {
+    background: #fff7ed;
+    color: #b45309;
+}
+
+.hub-card-body h2 {
+    margin: 0 0 8px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+}
+
+.hub-card-body p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--cb-text-muted);
+}
+
+.hub-card-meta {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--cb-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--cb-text-faint);
+}
+
+.hub-card-cta {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cb-accent);
+}
+
+@media (max-width: 640px) {
+    .hub-container {
+        margin: 34px auto;
+        padding: 0 16px 36px;
+    }
+
+    .hub-hero h1 {
+        font-size: 28px;
+    }
+}

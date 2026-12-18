@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Editor — CoBoard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/text-editor.css">
+</head>
+<body class="auth-checking">
+    <header id="app-header"></header>
+
+    <main class="editor-shell">
+        <div class="editor-meta-bar">
+            <label for="doc-title" class="sr-only">Document title</label>
+            <input type="text" id="doc-title" placeholder="Untitled" value="Untitled" maxlength="140">
+            <button type="button" id="save-now-btn" class="cb-btn cb-btn-ghost cb-btn-sm" title="Save now (Ctrl+S)">
+                <span class="material-symbols-outlined">cloud_upload</span>
+                <span>Save</span>
+            </button>
+        </div>
+
+        <div id="editor-error" class="cb-alert cb-alert-error" role="alert" hidden></div>
+
+        <div id="toolbar" role="toolbar" aria-label="Formatting toolbar">
+            <select id="heading" title="Text style" aria-label="Text style">
+                <option value="p">Normal text</option>
+                <option value="h1">Heading 1</option>
+                <option value="h2">Heading 2</option>
+                <option value="h3">Heading 3</option>
+            </select>
+
+            <div class="toolbar-divider"></div>
+
+            <button type="button" data-command="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+            <button type="button" data-command="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+            <button type="button" data-command="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+            <button type="button" data-command="strikeThrough" title="Strikethrough"><s>S</s></button>
+
+            <div class="toolbar-divider"></div>
+
+            <button type="button" data-command="insertUnorderedList" title="Bulleted list">• List</button>
+            <button type="button" data-command="insertOrderedList" title="Numbered list">1. List</button>
+
+            <div class="toolbar-divider"></div>
+
+            <button type="button" data-command="justifyLeft" title="Align left">☰</button>
+            <button type="button" data-command="justifyCenter" title="Align center">≡</button>
+            <button type="button" data-command="justifyRight" title="Align right">☷</button>
+
+            <div class="toolbar-divider"></div>
+
+            <button type="button" id="undo" title="Undo">↶</button>
+            <button type="button" id="redo" title="Redo">↷</button>
+
+            <div class="toolbar-divider"></div>
+
+            <label class="color-picker" title="Text color">
+                <span class="color-letter">A</span>
+                <input type="color" id="text-color" value="#2c2a26">
+            </label>
+
+            <label class="color-picker" title="Highlight color">
+                <span class="color-swatch-icon">▰</span>
+                <input type="color" id="highlight-color" value="#fff176">
+            </label>
+
+            <button type="button" id="clear-format" title="Clear formatting">Tx</button>
+        </div>
+
+        <article class="paper-card">
+            <div class="document-info">
+                <h1 id="title-display">Untitled</h1>
+                <p>Your private CoBoard note — automatically saved to Supabase.</p>
+            </div>
+
+            <div
+                id="content"
+                contenteditable="true"
+                spellcheck="true"
+                data-placeholder="Start writing here…"
+                aria-label="Document content"
+            ></div>
+        </article>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/text-editor.js"></script>
+</body>
+</html>
