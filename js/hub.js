@@ -12,6 +12,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         statusHtml: `<span class="cb-status-pill saved">Connected</span>`
     });
 
+    if (window.CoBoardSharing) {
+        await window.CoBoardSharing.init({ profile, pageName: "index.html" });
+    }
+
     const subtitle = document.getElementById("hub-subtitle");
     const docMeta = document.getElementById("doc-meta");
     const boardMeta = document.getElementById("board-meta");

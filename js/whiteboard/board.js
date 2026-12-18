@@ -6,11 +6,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     const profile = await auth.requireAuth({ activePage: "whiteboard" });
     if (!profile) return;
 
+    const requestedWs = new URLSearchParams(window.location.search).get("ws");
+    let workspaceOwnerId = requestedWs && requestedWs.trim() ? requestedWs.trim() : profile.id;
+
     auth.renderHeader({
         activePage: "whiteboard",
         profile,
+        workspaceOwnerId,
         statusHtml: `<span id="wb-save-status" class="cb-status-pill">Loading…</span>`
     });
+
+    if (window.CoBoardSharing) {
+        const ws = await window.CoBoardSharing.init({ profile, pageName: "whiteboard.html" });
+        if (ws && ws.ownerId) {
+            workspaceOwnerId = ws.ownerId;
+        }
+    }
 
     const saveStatus = document.getElementById("wb-save-status");
     const errorBox = document.getElementById("wb-error");
@@ -43,6 +54,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     let isDirty = false;
     let isSaving = false;
     let saveTimer = null;
+    let broadcastTimer = null;
+    let syncChannel = null;
+    const clientInstanceId = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `${profile.id}-${Date.now()}-${Math.random()}`;
 
     const toolButtons = {
         "line-btn": "line",
@@ -93,11 +109,27 @@ document.addEventListener("DOMContentLoaded", async () => {
         redostk = [];
     }
 
+    function scheduleBroadcast() {
+        if (!syncChannel) return;
+        if (broadcastTimer) clearTimeout(broadcastTimer);
+        broadcastTimer = setTimeout(() => {
+            syncChannel.send({
+                type: "broadcast",
+                event: "board-update",
+                payload: {
+                    sender: clientInstanceId,
+                    shapes: serializeShapes()
+                }
+            });
+        }, 120);
+    }
+
     function markDirty() {
         isDirty = true;
         setStatus("Unsaved changes", "unsaved");
+        scheduleBroadcast();
         if (saveTimer) clearTimeout(saveTimer);
-        saveTimer = setTimeout(persistBoard, 2000);
+        saveTimer = setTimeout(persistBoard, 1800);
     }
 
     function serializeShapes() {
@@ -142,7 +174,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const { data, error } = await auth.client
                 .from("boards")
                 .select("shapes_json")
-                .eq("user_id", profile.id)
+                .eq("user_id", workspaceOwnerId)
                 .maybeSingle();
 
             if (error) throw error;
@@ -177,7 +209,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 .from("boards")
                 .upsert(
                     {
-                        user_id: profile.id,
+                        user_id: workspaceOwnerId,
                         title: "My Whiteboard",
                         shapes_json: payload
                     },
@@ -756,6 +788,26 @@ document.addEventListener("DOMContentLoaded", async () => {
             event.returnValue = "";
         }
     });
+
+    // Subscribe to real-time live whiteboard collaboration channel
+    syncChannel = auth.client.channel(`coboard:ws:${workspaceOwnerId}:board`, {
+        config: { broadcast: { self: false } }
+    });
+    syncChannel
+        .on("broadcast", { event: "board-update" }, async ({ payload }) => {
+            if (!payload || payload.sender === clientInstanceId || !Array.isArray(payload.shapes)) return;
+            const loaded = await hydrateShapes(payload.shapes);
+            shapes.splice(0, shapes.length, ...loaded);
+            selectedobj = -1;
+            redraw();
+            isDirty = false;
+            setStatus("Live synced", "saved");
+        })
+        .subscribe();
+
+    window.addEventListener("beforeunload", () => {
+        if (syncChannel) auth.client.removeChannel(syncChannel);
+    }, { once: true });
 
     await loadBoard();
 });

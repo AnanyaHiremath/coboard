@@ -18,6 +18,10 @@ This creates:
 - `public.get_admin_user_summary()` RPC for the Admin Panel (shows activity metadata **without** exposing users' private note text)
 - Realtime updates on `public.profiles`
 
+### Step 1B: Enable Shared Workspaces & Live Collaboration
+1. In **Supabase Dashboard** → **SQL Editor** → **New query**, paste the contents of [`supabase/add_sharing.sql`](supabase/add_sharing.sql) and click **Run**.
+2. This adds `public.workspace_shares`, collaborator RLS policies (`private.can_access_workspace`), `get_invitable_users()`, `get_my_workspace_shares()`, and Realtime updates for live invites & edits.
+
 ---
 
 ## Step 2: Create Your 4 Users + 1 Admin Account

@@ -249,19 +249,25 @@
         host.replaceWith(banner);
     }
 
-    function renderHeader({ activePage, profile, statusHtml = "" }) {
+    function renderHeader({ activePage, profile, statusHtml = "", workspaceOwnerId = null }) {
         const header = document.getElementById("app-header");
         if (!header) return;
 
         const isAdmin = profile && profile.role === "admin";
+        const wsParam = workspaceOwnerId && workspaceOwnerId !== profile.id
+            ? `?ws=${encodeURIComponent(workspaceOwnerId)}`
+            : "";
+
         const navItems = [
-            { id: "hub", label: "Hub", href: "index.html", icon: "grid_view" },
-            { id: "editor", label: "Text Editor", href: "text-editor.html", icon: "edit_note" },
-            { id: "whiteboard", label: "Whiteboard", href: "whiteboard.html", icon: "draw" }
+            { id: "hub", label: "Hub", href: `index.html`, icon: "grid_view" },
+            { id: "editor", label: "Text Editor", href: `text-editor.html${wsParam}`, icon: "edit_note" },
+            { id: "whiteboard", label: "Whiteboard", href: `whiteboard.html${wsParam}`, icon: "draw" }
         ];
         if (isAdmin) {
             navItems.push({ id: "admin", label: "Admin", href: "admin.html", icon: "admin_panel_settings" });
         }
+
+        const showShareControls = activePage !== "admin";
 
         header.className = "cb-header";
         header.innerHTML = `
@@ -281,6 +287,7 @@
             </nav>
             <div class="cb-header-right">
                 <div id="header-status-slot">${statusHtml}</div>
+                ${showShareControls ? `<div id="header-share-slot" class="cb-share-actions"></div>` : ""}
                 <div class="cb-user-pill" title="${escapeHtml(profile.email)}">
                     <span class="cb-dot online" aria-hidden="true"></span>
                     <span class="cb-user-email">${escapeHtml(profile.email)}</span>

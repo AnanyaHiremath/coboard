@@ -6,11 +6,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     const profile = await auth.requireAuth({ activePage: "editor" });
     if (!profile) return;
 
+    const requestedWs = new URLSearchParams(window.location.search).get("ws");
+    let workspaceOwnerId = requestedWs && requestedWs.trim() ? requestedWs.trim() : profile.id;
+
     auth.renderHeader({
         activePage: "editor",
         profile,
+        workspaceOwnerId,
         statusHtml: `<span id="save-status" class="cb-status-pill">Loading…</span>`
     });
+
+    if (window.CoBoardSharing) {
+        const ws = await window.CoBoardSharing.init({ profile, pageName: "text-editor.html" });
+        if (ws && ws.ownerId) {
+            workspaceOwnerId = ws.ownerId;
+        }
+    }
 
     const content = document.getElementById("content");
     const docTitle = document.getElementById("doc-title");
@@ -24,6 +35,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     let isSaving = false;
     let savedRange = null;
     let autosaveTimer = null;
+    let broadcastTimer = null;
+    let syncChannel = null;
+    const clientInstanceId = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `${profile.id}-${Date.now()}-${Math.random()}`;
 
     const ALLOWED_TAGS = new Set([
         "P", "BR", "DIV", "SPAN", "B", "STRONG", "I", "EM", "U", "S", "STRIKE",
@@ -103,11 +119,28 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
+    function scheduleBroadcast() {
+        if (!syncChannel) return;
+        if (broadcastTimer) clearTimeout(broadcastTimer);
+        broadcastTimer = setTimeout(() => {
+            syncChannel.send({
+                type: "broadcast",
+                event: "doc-update",
+                payload: {
+                    sender: clientInstanceId,
+                    title: docTitle.value.trim() || "Untitled",
+                    content_html: sanitizeHtml(content.innerHTML)
+                }
+            });
+        }, 180);
+    }
+
     function markUnsaved() {
         isModified = true;
         setStatus("Unsaved changes", "unsaved");
+        scheduleBroadcast();
         if (autosaveTimer) clearTimeout(autosaveTimer);
-        autosaveTimer = setTimeout(saveDocument, 2000);
+        autosaveTimer = setTimeout(saveDocument, 1800);
     }
 
     function saveSelection() {
@@ -157,7 +190,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const { data, error } = await auth.client
                 .from("documents")
                 .select("title, content_html")
-                .eq("user_id", profile.id)
+                .eq("user_id", workspaceOwnerId)
                 .maybeSingle();
 
             if (error) throw error;
@@ -197,7 +230,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 .from("documents")
                 .upsert(
                     {
-                        user_id: profile.id,
+                        user_id: workspaceOwnerId,
                         title: titleToSave,
                         content_html: htmlToSave
                     },
@@ -296,6 +329,33 @@ document.addEventListener("DOMContentLoaded", async () => {
             event.returnValue = "";
         }
     });
+
+    // Subscribe to real-time live editing channel for the active workspace
+    syncChannel = auth.client.channel(`coboard:ws:${workspaceOwnerId}:editor`, {
+        config: { broadcast: { self: false } }
+    });
+    syncChannel
+        .on("broadcast", { event: "doc-update" }, ({ payload }) => {
+            if (!payload || payload.sender === clientInstanceId) return;
+            const nextTitle = payload.title || "Untitled";
+            const nextHtml = sanitizeHtml(payload.content_html || "");
+
+            if (docTitle.value !== nextTitle) {
+                docTitle.value = nextTitle;
+                titleDisplay.textContent = nextTitle;
+            }
+            if (content.innerHTML !== nextHtml) {
+                content.innerHTML = nextHtml;
+                normalizeEmptyContent();
+            }
+            isModified = false;
+            setStatus("Live synced", "saved");
+        })
+        .subscribe();
+
+    window.addEventListener("beforeunload", () => {
+        if (syncChannel) auth.client.removeChannel(syncChannel);
+    }, { once: true });
 
     await loadDocument();
 });
