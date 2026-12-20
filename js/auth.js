@@ -9,6 +9,9 @@
     const client = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_PUBLISHABLE_KEY, {
         auth: {
             persistSession: true,
+            // Use per-tab sessionStorage so multiple users can stay logged in
+            // simultaneously in different tabs of the same browser without overwriting each other.
+            storage: window.sessionStorage,
             autoRefreshToken: true,
             detectSessionInUrl: false
         }
@@ -152,7 +155,8 @@
         activeCheckTimer = window.setInterval(async () => {
             try {
                 const latest = await fetchProfile(profile.id);
-                if (!latest || latest.is_active === false) {
+                // Only force logout when the profile explicitly reports deactivated
+                if (latest && latest.is_active === false) {
                     await signOut("deactivated");
                 }
             } catch {
@@ -182,7 +186,8 @@
         cleanupChannels();
         currentProfile = null;
         try {
-            await client.auth.signOut();
+            // Sign out only this tab's local session so other tabs/users stay signed in
+            await client.auth.signOut({ scope: "local" });
         } catch (err) {
             console.warn("Sign out error:", err.message);
         }

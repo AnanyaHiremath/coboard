@@ -46,11 +46,33 @@
         const existing = document.getElementById("cb-shared-banner");
         if (existing) existing.remove();
 
-        if (!activeWorkspace || activeWorkspace.isOwner) return;
-
+        if (!activeWorkspace) return;
         const header = document.getElementById("app-header");
         if (!header) return;
 
+        // Owner view on editor/whiteboard: show who else has live access
+        if (activeWorkspace.isOwner) {
+            if (pageName === "index.html") return;
+            const acceptedOutgoing = shares.filter(
+                (s) => s.direction === "outgoing" && s.status === "accepted"
+            );
+            if (!acceptedOutgoing.length) return;
+
+            const names = acceptedOutgoing.map((s) => auth.escapeHtml(s.guest_email)).join(", ");
+            const banner = document.createElement("div");
+            banner.id = "cb-shared-banner";
+            banner.className = "cb-shared-banner owner";
+            banner.innerHTML = `
+                <span class="cb-shared-banner-text">
+                    <span class="material-symbols-outlined" aria-hidden="true">groups</span>
+                    <span>Shared live with <strong>${acceptedOutgoing.length} ${acceptedOutgoing.length === 1 ? "collaborator" : "collaborators"}</strong>: ${names}</span>
+                </span>
+            `;
+            header.after(banner);
+            return;
+        }
+
+        // Guest view: show workspace owner + Back / Leave controls
         const banner = document.createElement("div");
         banner.id = "cb-shared-banner";
         banner.className = "cb-shared-banner";
@@ -148,16 +170,26 @@
             bodyHtml = `
                 ${feedbackHtml}
                 <div>
-                    <div class="cb-share-section-label">Invite a user to your workspace</div>
-                    <form id="cb-invite-form" class="cb-invite-form">
-                        <select id="cb-invite-select" ${candidates.length ? "" : "disabled"}>
-                            ${candidates.length
-                                ? candidates.map((u) => `<option value="${auth.escapeHtml(u.id)}">${auth.escapeHtml(u.email)}</option>`).join("")
-                                : `<option value="">All active users already invited</option>`}
-                        </select>
-                        <button type="submit" class="cb-btn cb-btn-primary cb-btn-sm" ${candidates.length ? "" : "disabled"}>
-                            Send Invite
-                        </button>
+                    <div class="cb-share-section-row">
+                        <span class="cb-share-section-label">Invite users to your workspace (select one or more)</span>
+                        ${candidates.length > 1
+                            ? `<button type="button" id="cb-select-all-btn" class="cb-link-btn">Select all</button>`
+                            : ""}
+                    </div>
+                    <form id="cb-invite-form" class="cb-invite-multi-form">
+                        ${candidates.length
+                            ? `<div class="cb-invite-checklist">
+                                ${candidates.map((u) => `
+                                    <label class="cb-invite-check-item">
+                                        <input type="checkbox" name="guest_ids" value="${auth.escapeHtml(u.id)}">
+                                        <span>${auth.escapeHtml(u.email)}</span>
+                                    </label>
+                                `).join("")}
+                               </div>
+                               <button type="submit" id="cb-send-invites-btn" class="cb-btn cb-btn-primary cb-btn-sm">
+                                   Send Invite
+                               </button>`
+                            : `<div class="cb-share-empty">All active users have already been invited.</div>`}
                     </form>
                 </div>
                 <div class="cb-share-list">
@@ -260,41 +292,76 @@
         });
 
         const inviteForm = modalEl.querySelector("#cb-invite-form");
+        const selectAllBtn = modalEl.querySelector("#cb-select-all-btn");
         if (inviteForm) {
+            const checkboxes = () => Array.from(inviteForm.querySelectorAll("input[name='guest_ids']"));
+            const submitBtn = inviteForm.querySelector("#cb-send-invites-btn");
+
+            const syncBtnLabel = () => {
+                if (!submitBtn) return;
+                const count = checkboxes().filter((cb) => cb.checked).length;
+                submitBtn.textContent = count > 1 ? `Send Invites (${count})` : "Send Invite";
+                submitBtn.disabled = count === 0;
+                if (selectAllBtn) {
+                    const allChecked = checkboxes().length > 0 && count === checkboxes().length;
+                    selectAllBtn.textContent = allChecked ? "Clear all" : "Select all";
+                }
+            };
+
+            if (selectAllBtn) {
+                selectAllBtn.addEventListener("click", () => {
+                    const all = checkboxes();
+                    const allChecked = all.every((cb) => cb.checked);
+                    all.forEach((cb) => { cb.checked = !allChecked; });
+                    syncBtnLabel();
+                });
+            }
+
+            checkboxes().forEach((cb) => cb.addEventListener("change", syncBtnLabel));
+            syncBtnLabel();
+
             inviteForm.addEventListener("submit", async (e) => {
                 e.preventDefault();
-                const guestId = modalEl.querySelector("#cb-invite-select").value;
-                if (!guestId) return;
+                const selectedIds = checkboxes().filter((cb) => cb.checked).map((cb) => cb.value);
+                if (!selectedIds.length) return;
 
-                const submitBtn = inviteForm.querySelector("button[type='submit']");
                 submitBtn.disabled = true;
                 submitBtn.textContent = "Sending…";
 
                 try {
-                    const existingDeclined = shares.find(
-                        (s) => s.direction === "outgoing" && s.guest_id === guestId && s.status === "declined"
-                    );
-                    if (existingDeclined) {
-                        const { error } = await auth.client
-                            .from("workspace_shares")
-                            .update({ status: "pending" })
-                            .eq("id", existingDeclined.id);
-                        if (error) throw error;
-                    } else {
-                        const { error } = await auth.client
-                            .from("workspace_shares")
-                            .insert({
-                                owner_id: profile.id,
-                                guest_id: guestId,
-                                status: "pending"
-                            });
-                        if (error) throw error;
+                    for (const guestId of selectedIds) {
+                        const existingDeclined = shares.find(
+                            (s) => s.direction === "outgoing" && s.guest_id === guestId && s.status === "declined"
+                        );
+                        if (existingDeclined) {
+                            const { error } = await auth.client
+                                .from("workspace_shares")
+                                .update({ status: "pending" })
+                                .eq("id", existingDeclined.id);
+                            if (error) throw error;
+                        } else {
+                            const { error } = await auth.client
+                                .from("workspace_shares")
+                                .insert({
+                                    owner_id: profile.id,
+                                    guest_id: guestId,
+                                    status: "pending"
+                                });
+                            if (error) throw error;
+                        }
                     }
 
                     const refreshed = await fetchShares(auth);
                     shares = refreshed.rows;
                     renderButtons(auth, profile, false);
-                    renderModalContent(auth, profile, { type: "info", text: "Invitation sent! They can accept it from their Invites button." });
+                    renderBanner(auth, profile, window.location.pathname.split("/").pop() || "index.html");
+                    const n = selectedIds.length;
+                    renderModalContent(auth, profile, {
+                        type: "info",
+                        text: n === 1
+                            ? "Invitation sent! They can accept it from their Invites button."
+                            : `${n} invitations sent! Everyone who accepts can collaborate live at once.`
+                    });
                     notifyChange();
                 } catch (err) {
                     console.error("Invite failed:", err);
@@ -352,6 +419,7 @@
                     const refreshed = await fetchShares(auth);
                     shares = refreshed.rows;
                     renderButtons(auth, profile, false);
+                    renderBanner(auth, profile, window.location.pathname.split("/").pop() || "index.html");
                     renderModalContent(auth, profile, { type: "info", text: "Access updated." });
                     notifyChange();
                 } catch (err) {
@@ -426,6 +494,7 @@
                             }
 
                             renderButtons(auth, profile, false);
+                            renderBanner(auth, profile, pageName);
                             if (modalEl) renderModalContent(auth, profile);
                             notifyChange();
                         } catch (err) {
