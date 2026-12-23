@@ -121,6 +121,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function scheduleBroadcast() {
         if (!syncChannel) return;
+        if (window.CoBoardSharing && window.CoBoardSharing.recordActivity) {
+            window.CoBoardSharing.recordActivity(profile.email, { isLive: true });
+        }
         if (broadcastTimer) clearTimeout(broadcastTimer);
         broadcastTimer = setTimeout(() => {
             syncChannel.send({
@@ -128,6 +131,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 event: "doc-update",
                 payload: {
                     sender: clientInstanceId,
+                    updatedBy: profile.email,
+                    updatedAt: Date.now(),
                     title: docTitle.value.trim() || "Untitled",
                     content_html: sanitizeHtml(content.innerHTML)
                 }
@@ -350,8 +355,38 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
             isModified = false;
             setStatus("Live synced", "saved");
+            if (payload.updatedBy && window.CoBoardSharing && window.CoBoardSharing.recordActivity) {
+                window.CoBoardSharing.recordActivity(payload.updatedBy, {
+                    isLive: true,
+                    at: payload.updatedAt || Date.now()
+                });
+            }
         })
-        .subscribe();
+        .on("broadcast", { event: "activity-request" }, () => {
+            const last = window.CoBoardSharing && window.CoBoardSharing.getLastActivity
+                ? window.CoBoardSharing.getLastActivity()
+                : null;
+            if (last && last.email) {
+                syncChannel.send({
+                    type: "broadcast",
+                    event: "activity-state",
+                    payload: { email: last.email, at: last.at }
+                });
+            }
+        })
+        .on("broadcast", { event: "activity-state" }, ({ payload }) => {
+            if (payload && payload.email && window.CoBoardSharing && window.CoBoardSharing.recordActivity) {
+                window.CoBoardSharing.recordActivity(payload.email, {
+                    isLive: false,
+                    at: payload.at || Date.now()
+                });
+            }
+        })
+        .subscribe((status) => {
+            if (status === "SUBSCRIBED") {
+                syncChannel.send({ type: "broadcast", event: "activity-request", payload: {} });
+            }
+        });
 
     window.addEventListener("beforeunload", () => {
         if (syncChannel) auth.client.removeChannel(syncChannel);

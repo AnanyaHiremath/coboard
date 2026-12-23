@@ -739,3 +739,43 @@ body.auth-checking {
     accent-color: var(--cb-accent);
     cursor: pointer;
 }
+
+.cb-activity-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--cb-border);
+    color: var(--cb-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.cb-activity-pill::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #94a3b8;
+    flex-shrink: 0;
+}
+
+.cb-activity-pill.live {
+    background: #ecfdf3;
+    border-color: #86efac;
+    color: #166534;
+}
+
+.cb-activity-pill.live::before {
+    background: #16a34a;
+    animation: cb-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes cb-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+}

@@ -7,6 +7,63 @@
     let changeListeners = new Set();
     let modalEl = null;
     let activeTab = "share";
+    const liveEditors = new Map(); // email -> timeoutId
+    let lastUpdatedBy = null;
+    let lastUpdatedAt = 0;
+
+    function formatEditorLabel(email) {
+        if (!email) return "Someone";
+        return String(email).trim() || "Someone";
+    }
+
+    function syncActivityPill() {
+        const pill = document.getElementById("cb-activity-pill");
+        if (!pill) return;
+
+        if (liveEditors.size > 0) {
+            const labels = Array.from(liveEditors.keys()).map(formatEditorLabel);
+            const verb = labels.length === 1 ? "is updating live" : "are updating live";
+            pill.textContent = `${labels.join(", ")} ${verb}`;
+            pill.className = "cb-activity-pill live";
+            pill.hidden = false;
+            return;
+        }
+
+        if (lastUpdatedBy) {
+            pill.textContent = `Last updated by ${formatEditorLabel(lastUpdatedBy)}`;
+            pill.className = "cb-activity-pill";
+            pill.hidden = false;
+            return;
+        }
+
+        pill.hidden = true;
+        pill.textContent = "";
+        pill.className = "cb-activity-pill";
+    }
+
+    function recordActivity(email, { isLive = true, at = Date.now() } = {}) {
+        if (!email) return;
+        const normalized = String(email).trim().toLowerCase();
+        if (!normalized) return;
+
+        if (at >= lastUpdatedAt) {
+            lastUpdatedBy = normalized;
+            lastUpdatedAt = at;
+        }
+
+        if (isLive) {
+            if (liveEditors.has(normalized)) {
+                clearTimeout(liveEditors.get(normalized));
+            }
+            const timer = setTimeout(() => {
+                liveEditors.delete(normalized);
+                syncActivityPill();
+            }, 3000);
+            liveEditors.set(normalized, timer);
+        }
+
+        syncActivityPill();
+    }
 
     function notifyChange() {
         for (const cb of changeListeners) {
@@ -67,8 +124,10 @@
                     <span class="material-symbols-outlined" aria-hidden="true">groups</span>
                     <span>Shared live with <strong>${acceptedOutgoing.length} ${acceptedOutgoing.length === 1 ? "collaborator" : "collaborators"}</strong>: ${names}</span>
                 </span>
+                <span id="cb-activity-pill" class="cb-activity-pill" hidden></span>
             `;
             header.after(banner);
+            syncActivityPill();
             return;
         }
 
@@ -81,10 +140,12 @@
                 <span class="material-symbols-outlined" aria-hidden="true">group</span>
                 <span>Live shared workspace owned by <strong>${auth.escapeHtml(activeWorkspace.ownerEmail)}</strong></span>
             </span>
+            <span id="cb-activity-pill" class="cb-activity-pill" hidden></span>
             <a class="cb-btn cb-btn-ghost cb-btn-sm" href="${auth.escapeHtml(pageName)}">Back to my workspace</a>
             <button type="button" class="cb-btn cb-btn-danger-outline cb-btn-sm" id="cb-banner-leave-btn">Leave</button>
         `;
         header.after(banner);
+        syncActivityPill();
 
         banner.querySelector("#cb-banner-leave-btn").addEventListener("click", async () => {
             const share = shares.find(
@@ -523,6 +584,8 @@
         openInvites: () => {
             activeTab = "invites";
             openModal(window.CoBoardAuth, window.CoBoardAuth.getCurrentProfile());
-        }
+        },
+        recordActivity,
+        getLastActivity: () => (lastUpdatedBy ? { email: lastUpdatedBy, at: lastUpdatedAt } : null)
     };
 })();
